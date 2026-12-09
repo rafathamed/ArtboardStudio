@@ -30,8 +30,8 @@
   "downloadUrlMac": "https://rafathamed.github.io/ArtboardStudio/Artboard_Studio_1.14.1_macOS_Setup.zip",
   "package": {
     "url": "https://rafathamed.github.io/ArtboardStudio/Artboard_Studio_1.14.1_Update.zip",
-    "size": 5175056,
-    "sha256": "4aaf845d7dd440240dd412ad50aa6bc510243a3066f438305a2a2b18d516d376",
-    "signature": "7uOvFJFFhZy5dpe0CCHcoWmMXawt1QohJnw3U7u1pwR3ktFFew//6eKBWivmM7Tsz5btC/wrm2mpCaBome2Wkw=="
+    "size": 5193406,
+    "sha256": "18f81e9f327ed67a8f8a1f760f09ccba2d58ae4f166731663436918e78f16722",
+    "signature": "h6/pVU+ytOsMychyO0Ag9f0kF+IB4XM5arDgJJFK/dTCBmX7POf9Jl5AZ2WD0so90738hsbqMY53AYOIs/sFTg=="
   }
 }
