@@ -1,8 +1,9 @@
 {
-  "version": "1.14.0",
+  "version": "1.14.1",
   "minVersion": "1.0.0",
-  "releasedAt": "2026-11-30",
+  "releasedAt": "2026-12-09",
   "notes": [
+    "أُضيفت إلى مولّد QR: (1) نوع \"الموقع\" لإنشاء QR لرابط خرائط جوجل (أو إحداثيات lat,lng) مع أيقونة دبّوس موقع في المنتصف، و(2) بطاقة شاملة \"الكل في QR واحد\" تجمع الهاتف وواتساب والبريد والموقع الإلكتروني وإنستغرام وX وفيسبوك ويوتيوب وتيك توك وسناب شات وموقع خرائط جوجل ووصفًا نصيًا في QR واحد بصيغة بطاقة تواصل (vCard) قياسية يفتحها أي هاتف تلقائيًا كجهة اتصال — كل هذا بلا أي اتصال بالإنترنت كالعادة. لإتاحة سعة كافية لهذه البطاقة، جرى توسيع مولّد QR الداخلي من حد أقصى إصدار 10 إلى إصدار 25 (الجداول الرسمية لـISO/IEC 18004)، وتم التحقق من كل إصدار جديد وكل مستوى تصحيح خطأ عبر فك تشفير مستقل (ليس من نفس الشيفرة) لعشرات الحالات القريبة من الحد الأقصى، إضافة إلى بطاقة تواصل كاملة واقعية — كلها قُرئت بنجاح.",
     "أُضيف محرّك «تحويل الصورة» (mesh-warp.js) إلى نفس استثناء إزالة التعتيم المطبَّق سابقًا على camera-raw.js فقط، بناءً على طلب صريح لاحق بتعميم الإصلاح على النافذتين؛ ملاحظة صادقة: عمل mesh-warp.js لكل إطار هو حساب هندسي لشبكة تحكّم عبر WebGL (أخفّ بنيويًا من حلقة البكسل الكاملة في camera-raw.js)، ولم يُقَس فرق زمني دقيق لهذا الملف تحديدًا؛ جرى فقط التأكد من عدم وجود أعطال عبر اختبار Playwright لنافذة «تحويل الصورة» الفعلية.",
     "تخصيص إزالة التعتيم المُسبِّب للثِقل على محرّك «تعديل الصور» (camera-raw.js) فقط، بناءً على طلب صريح؛ محرّك «تحويل الصورة» (mesh-warp.js) أُعيد إلى أقصى تعتيم كما كان في 1.13.7.",
     "إصلاح ثِقل واضح في نافذة «تعديل الصور»: التعتيم المُطبَّق في 1.13.7 كان يُبطئ محرّك معالجة الصورة نفسه (وليس مجرد الشكل)، فجُعل تشغيله بلا هذا النوع من التعتيم تحديدًا مع إبقاء إعادة التسمية والحماية من العبث كما هي؛ النتيجة قياسًا مباشرًا: من نحو 11–14 ثانية لكل إطار إلى أقل من نصف ثانية.",
@@ -24,13 +25,13 @@
     "تراجع وإعادة بـ Ctrl+Z وCtrl+Shift+Z في النافذتين، وتكبير/تصغير وسحب الصورة، ومساطر وشبكة خلفية في «تحويل الصورة».",
     "تحسين السرعة والاستقرار على Windows وmacOS (Adobe Illustrator 2024–2027)."
   ],
-  "downloadUrl": "https://rafathamed.github.io/ArtboardStudio/Artboard_Studio_1.14.0_Setup.exe",
-  "downloadUrlWin": "https://rafathamed.github.io/ArtboardStudio/Artboard_Studio_1.14.0_Setup.exe",
-  "downloadUrlMac": "https://rafathamed.github.io/ArtboardStudio/Artboard_Studio_1.14.0_macOS_Setup.zip",
+  "downloadUrl": "https://rafathamed.github.io/ArtboardStudio/Artboard_Studio_1.14.1_Setup.exe",
+  "downloadUrlWin": "https://rafathamed.github.io/ArtboardStudio/Artboard_Studio_1.14.1_Setup.exe",
+  "downloadUrlMac": "https://rafathamed.github.io/ArtboardStudio/Artboard_Studio_1.14.1_macOS_Setup.zip",
   "package": {
-    "url": "https://rafathamed.github.io/ArtboardStudio/Artboard_Studio_1.14.0_Update.zip",
-    "size": 5085638,
-    "sha256": "d1726c80e8b9d5203cf87ff08ea724ec1f47577feff81994e258fff564a69391",
-    "signature": "pJ8CPXMAzdkueJvI1dROzEsw/SIRKbTAacK9QEtKJFkEtJVwqf9yRUgIkmkIiA4y9BruoEwIOF2FbgaPi+keEQ=="
+    "url": "https://rafathamed.github.io/ArtboardStudio/Artboard_Studio_1.14.1_Update.zip",
+    "size": 5175056,
+    "sha256": "4aaf845d7dd440240dd412ad50aa6bc510243a3066f438305a2a2b18d516d376",
+    "signature": "7uOvFJFFhZy5dpe0CCHcoWmMXawt1QohJnw3U7u1pwR3ktFFew//6eKBWivmM7Tsz5btC/wrm2mpCaBome2Wkw=="
   }
 }
