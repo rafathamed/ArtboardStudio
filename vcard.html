@@ -43,6 +43,7 @@
     <h1 id="nameLine">بطاقة تواصل</h1>
     <p class="note" id="noteLine" hidden></p>
     <div class="icons" id="icons"></div>
+    <div class="empty" id="loadingMsg" hidden>جاري تحميل البيانات…</div>
     <div class="empty" id="emptyMsg" hidden>لا توجد بيانات في هذا الرابط.</div>
     <button class="save-btn" id="saveBtn" hidden type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg>
@@ -80,26 +81,28 @@
     return String(s || '').replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
   }
 
-  var data = {
-    n: qs('n'), note: qs('note'),
-    tel: qsMulti('tel'), wa: qsMulti('wa'), email: qsMulti('email'), site: qsMulti('site'),
-    ig: qsMulti('ig'), x: qsMulti('x'), fb: qsMulti('fb'), yt: qsMulti('yt'),
-    tt: qsMulti('tt'), sc: qsMulti('sc'), maps: qsMulti('maps')
-  };
   // "Other" custom platforms: o1n/o1u/o1i, o2n/o2u/o2i... (name, link, optional icon URL).
-  var others = [];
-  for (var oi = 1; ; oi++) {
-    var oname = qs('o' + oi + 'n'), ourl = qs('o' + oi + 'u');
-    if (!oname || !ourl) break;
-    others.push({ name: oname, url: ourl, icon: qs('o' + oi + 'i') });
+  function othersFromQuery() {
+    var out = [];
+    for (var oi = 1; ; oi++) {
+      var oname = qs('o' + oi + 'n'), ourl = qs('o' + oi + 'u');
+      if (!oname || !ourl) break;
+      out.push({ name: oname, url: ourl, icon: qs('o' + oi + 'i') });
+    }
+    return out;
   }
-  var themeHex = qs('theme');
-  if (themeHex && /^[0-9a-fA-F]{3,8}$/.test(themeHex)) {
-    document.documentElement.style.setProperty('--accent', '#' + themeHex);
-  }
-  var monoIcons = qs('mono') === '1';
 
-  document.title = data.n ? (data.n + ' — بطاقة تواصل') : 'بطاقة تواصل';
+  // Short-link mode: the QR only encodes "?id=<shortId>" to stay as small/simple as possible
+  // even when every field is filled in. The card's actual data lives in a tiny JSON file the
+  // owner uploads once per card, named "<shortId>.json", next to this page (same hosting,
+  // same folder) — fetched here at view time instead of being embedded in the QR itself.
+  var shortId = qs('id');
+
+  function renderCard(data, others, themeHex, monoIcons) {
+    if (themeHex && /^[0-9a-fA-F]{3,8}$/.test(themeHex)) {
+      document.documentElement.style.setProperty('--accent', '#' + themeHex);
+    }
+    document.title = data.n ? (data.n + ' — بطاقة تواصل') : 'بطاقة تواصل';
   document.getElementById('nameLine').textContent = data.n || 'بطاقة تواصل';
   document.getElementById('avatar').textContent = data.n ? data.n.trim().charAt(0).toUpperCase() : '•';
   if (data.note) {
@@ -225,6 +228,44 @@
       document.body.removeChild(link);
       setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
     });
+  }
+  } // end renderCard
+
+  function dataFromJson(j) {
+    j = j || {};
+    return {
+      n: j.n || '', note: j.note || '',
+      tel: j.tel || [], wa: j.wa || [], email: j.email || [], site: j.site || [],
+      ig: j.ig || [], x: j.x || [], fb: j.fb || [], yt: j.yt || [],
+      tt: j.tt || [], sc: j.sc || [], maps: j.maps || []
+    };
+  }
+
+  if (shortId) {
+    // Short-link mode: fetch "<shortId>.json" from the same folder as this page.
+    document.getElementById('loadingMsg').hidden = false;
+    var safeId = shortId.replace(/[^A-Za-z0-9_-]/g, '');
+    fetch(safeId + '.json', { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    }).then(function (j) {
+      document.getElementById('loadingMsg').hidden = true;
+      renderCard(dataFromJson(j), j.others || [], j.theme || '', !!j.mono);
+    }).catch(function () {
+      document.getElementById('loadingMsg').hidden = true;
+      var el = document.getElementById('emptyMsg');
+      el.textContent = 'تعذر العثور على بيانات هذه البطاقة. تأكد أن الملف "' + safeId + '.json" مرفوع بجانب هذه الصفحة بنفس الاسم تمامًا.';
+      el.hidden = false;
+    });
+  } else {
+    // Legacy/simple mode: all data arrives directly in the URL's query parameters.
+    var legacyData = {
+      n: qs('n'), note: qs('note'),
+      tel: qsMulti('tel'), wa: qsMulti('wa'), email: qsMulti('email'), site: qsMulti('site'),
+      ig: qsMulti('ig'), x: qsMulti('x'), fb: qsMulti('fb'), yt: qsMulti('yt'),
+      tt: qsMulti('tt'), sc: qsMulti('sc'), maps: qsMulti('maps')
+    };
+    renderCard(legacyData, othersFromQuery(), qs('theme'), qs('mono') === '1');
   }
 })();
 </script>
