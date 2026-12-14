@@ -92,11 +92,21 @@
     return out;
   }
 
+  // --- Automatic cloud mode ("?cid=") -------------------------------------------------------
+  // If you deployed the CardAPI_Worker (see CardAPI_Worker/DEPLOY_AR.txt), paste your worker's
+  // URL below — the extension's "short QR" mode uploads each card there automatically, so an
+  // end customer never has to upload a file by hand. Leave this empty if you only use the
+  // manual "?id=" + uploaded-JSON-file mode further below; that mode keeps working either way.
+  var CARD_API_BASE = ''; // example: 'https://artboardstudio-cards.yoursubdomain.workers.dev'
+
   // Short-link mode: the QR only encodes "?id=<shortId>" to stay as small/simple as possible
   // even when every field is filled in. The card's actual data lives in a tiny JSON file the
   // owner uploads once per card, named "<shortId>.json", next to this page (same hosting,
   // same folder) — fetched here at view time instead of being embedded in the QR itself.
   var shortId = qs('id');
+  // Automatic cloud mode: the QR encodes "?cid=<id>" instead, and the data is fetched from
+  // CARD_API_BASE (the small hosted API the extension uploaded it to automatically).
+  var cloudId = qs('cid');
 
   function renderCard(data, others, themeHex, monoIcons) {
     if (themeHex && /^[0-9a-fA-F]{3,8}$/.test(themeHex)) {
@@ -241,8 +251,31 @@
     };
   }
 
-  if (shortId) {
-    // Short-link mode: fetch "<shortId>.json" from the same folder as this page.
+  if (cloudId) {
+    // Automatic cloud mode: fetch the card's JSON from the owner's own hosted API.
+    document.getElementById('loadingMsg').hidden = false;
+    var safeCid = cloudId.replace(/[^A-Za-z0-9_-]/g, '');
+    if (!CARD_API_BASE) {
+      document.getElementById('loadingMsg').hidden = true;
+      var elNoApi = document.getElementById('emptyMsg');
+      elNoApi.textContent = 'هذه الصفحة غير معدّة بعد لعرض البطاقات السحابية. يجب على صاحب هذه الصفحة ضبط CARD_API_BASE داخل vcard.html (راجع CardAPI_Worker/DEPLOY_AR.txt).';
+      elNoApi.hidden = false;
+    } else {
+      fetch(CARD_API_BASE.replace(/\/+$/, '') + '/api/card/' + encodeURIComponent(safeCid), { cache: 'no-store' }).then(function (r) {
+        if (!r.ok) throw new Error('http ' + r.status);
+        return r.json();
+      }).then(function (j) {
+        document.getElementById('loadingMsg').hidden = true;
+        renderCard(dataFromJson(j), j.others || [], j.theme || '', !!j.mono);
+      }).catch(function () {
+        document.getElementById('loadingMsg').hidden = true;
+        var el = document.getElementById('emptyMsg');
+        el.textContent = 'تعذر جلب بيانات هذه البطاقة من الخادم. تأكد من اتصالك بالإنترنت أو أن الخادم ما زال يعمل.';
+        el.hidden = false;
+      });
+    }
+  } else if (shortId) {
+    // Manual mode: fetch "<shortId>.json" from the same folder as this page (uploaded by hand).
     document.getElementById('loadingMsg').hidden = false;
     var safeId = shortId.replace(/[^A-Za-z0-9_-]/g, '');
     fetch(safeId + '.json', { cache: 'no-store' }).then(function (r) {
